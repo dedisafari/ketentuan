@@ -127,6 +127,10 @@ footer{border-top-color:#e6e1da}
 footer .ftag{font-style:italic;text-align:center}
 .aboutDsy{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 @media (max-width:700px){.brandline{font-size:9.5px;letter-spacing:.12em}}
+.vnav{display:inline-flex;align-items:center;gap:4px}
+.vnav .btn{padding:4px 9px;line-height:1}
+#vCount{min-width:52px;text-align:center}
+mark.cur{background:#f59e0b;color:#111;box-shadow:0 0 0 2px #f59e0b}
 
 /* PWA / layar sentuh */
 html{-webkit-text-size-adjust:100%}
@@ -281,7 +285,7 @@ input[type=text],select{font-size:16px}
 
 <footer><span>Sumber data: SIKEPO OJK – Kodifikasi Ketentuan BPR Konvensional</span><span class="ftag">Your gateway to supervisory regulations</span><span>Untuk keperluan internal · rujuk dokumen resmi</span></footer>
 <script src="data/ketentuan.js"></script>
-<script>window.KB_UPDATE=null;window.APP_VER="2026.12.12-351154";</script>
+<script>window.KB_UPDATE=null;window.APP_VER="2026.12.12-d09a6b";</script>
 <script src="lib/pdf.min.js"></script>
 <script src="lib/pdf.worker.min.js"></script>
 <script src="lib/mammoth.browser.min.js"></script>
@@ -446,15 +450,22 @@ function openDoc(di,focusChunk){
   const d=DOCS[di]; const idxs=[]; CHUNKS.forEach((c,i)=>{if(c[0]===di)idxs.push(i);});
   $("#viewHead").innerHTML=`<div style="padding-right:30px"><div style="font-size:16px;font-weight:600;color:var(--navy)">${badge(d)} ${esc(d.j+" "+d.n)}</div><div>${esc(d.ju)}</div>
    <div class="small muted" style="margin:4px 0 10px">Tanggal ${esc(d.t)}${d.ket?" · "+esc(d.ket):""}${(d.k||[]).length?" · Kodifikasi: "+d.k.slice(0,6).join(", ")+(d.k.length>6?" …":""):""}</div>
-   <div class="row" style="margin-bottom:10px"><input type="text" id="vFind" placeholder="Cari di ketentuan ini…" style="flex:1">${pdfBtn(d,1)}</div></div>`;
+   <div class="row" style="margin-bottom:10px"><input type="text" id="vFind" placeholder="Cari di ketentuan ini… (Enter = berikutnya)" style="flex:1"><span class="vnav"><button class="btn sm" id="vPrev" title="Sebelumnya (Shift+Enter)" aria-label="Sebelumnya">▲</button><span id="vCount" class="small muted">0/0</span><button class="btn sm" id="vNext" title="Berikutnya (Enter)" aria-label="Berikutnya">▼</button></span>${pdfBtn(d,1)}</div></div>`;
   $("#viewToc").innerHTML=idxs.filter(i=>/^(Pasal|BAB|Penjelasan|LAMPIRAN|Lampiran|[IVX]+\.)/i.test(CHUNKS[i][1])&&!/\(bag\. [2-9]/.test(CHUNKS[i][1])).map(i=>`<a href="#" data-jump="${i}">${esc(CHUNKS[i][1].slice(0,48))}</a>`).join("")||'<span class="muted">—</span>';
   $("#viewText").innerHTML=idxs.map(i=>`<div class="vchunk" id="vc${i}"><span class="lab">${esc(CHUNKS[i][1])}</span> <span class="muted small">hal. ${CHUNKS[i][2]}</span>\n${hl(CHUNKS[i][3],lastTerms)}</div>`).join("");
   showModal("#mView");
   if(focusChunk!=null){const el=$("#vc"+focusChunk);if(el){el.classList.add("focus");setTimeout(()=>el.scrollIntoView({block:"start"}),30);}}
   else $("#viewText").scrollTop=0;
   $("#vFind").oninput=e=>{const t=norm(e.target.value.trim());$$("#viewText .vchunk").forEach(v=>{const i=+v.id.slice(2);v.innerHTML=`<span class="lab">${esc(CHUNKS[i][1])}</span> <span class="muted small">hal. ${CHUNKS[i][2]}</span>\n${hl(CHUNKS[i][3],t?[t]:lastTerms)}`;});
-    if(t){const f=idxs.find(i=>LOWER[i].includes(t));if(f!=null)$("#vc"+f).scrollIntoView({block:"start"});}};
+    vMarks(); if(t&&VM.length) vGo(0); };
+  $("#vFind").onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); vGo(VI+(e.shiftKey?-1:1)); } };
+  $("#vNext").onclick=()=>vGo(VI+1); $("#vPrev").onclick=()=>vGo(VI-1);
+  vMarks();
 }
+/* lompat antar kata yang disorot di penampil ketentuan */
+let VM=[],VI=-1;
+function vMarks(){ VM=[...document.querySelectorAll("#viewText mark")]; VI=-1; const c=$("#vCount"); if(c) c.textContent=VM.length?`0/${VM.length}`:"0/0"; }
+function vGo(k){ if(!VM.length) return; VI=(k%VM.length+VM.length)%VM.length; VM.forEach(m=>m.classList.remove("cur")); const m=VM[VI]; m.classList.add("cur"); m.scrollIntoView({block:"center"}); $("#vCount").textContent=`${VI+1}/${VM.length}`; }
 function showModal(id){$(id).style.display="flex";}
 function hideModal(el){el.style.display="none";}
 
@@ -570,6 +581,7 @@ async function saveToFolder(){
     for(const m of meta){ const u=UPL.find(x=>x.id===m.id); let exists=true; try{await ud.getFileHandle(m.fileStored);}catch(e){exists=false;}
       if(!exists){const w=await (await ud.getFileHandle(m.fileStored,{create:true})).createWritable();await w.write(u.file);await w.close();} }
     const w=await (await ud.getFileHandle("unggahan.json",{create:true})).createWritable(); await w.write(JSON.stringify({version:1,saved:Date.now(),items:meta})); await w.close();
+    try{ await DB.set("dirN",meta.length); }catch(e){}
     // remove orphan files
     const keep=new Set(meta.map(m=>m.fileStored).concat(["unggahan.json"]));
     for await (const [name] of ud.entries()) if(!keep.has(name)) { try{await ud.removeEntry(name);}catch(e){} }
@@ -579,6 +591,12 @@ async function loadFromFolder(interactive){
   if(!DIR) return false;
   let perm=await DIR.queryPermission({mode:"readwrite"});
   if(perm!=="granted"&&interactive) perm=await DIR.requestPermission({mode:"readwrite"});
+  if(perm!=="granted"&&!interactive){
+    // Browser meminta izin ulang setiap kali dibuka. Banner hanya perlu bila folder berisi unggahan yang belum ada di browser ini.
+    let dirN=0; try{ dirN=(await DB.get("dirN"))||0; }catch(e){}
+    const lokal=UPL.filter(u=>u.src!=="sikepo").length;
+    if(dirN<=lokal) return false;
+  }
   if(perm!=="granted"){ const n=$("#fsNotice"); n.style.display="block"; n.innerHTML=`Ketentuan unggahan tersimpan di folder aplikasi. <button class="btn sm" id="btnPerm">Izinkan akses folder untuk memuatnya</button>`; $("#btnPerm").onclick=async()=>{ if(await loadFromFolder(true)){n.style.display="none";} }; return false; }
   try{
     const ud=await DIR.getDirectoryHandle("unggahan",{create:true}); let meta;
@@ -587,6 +605,7 @@ async function loadFromFolder(interactive){
     for(const m of meta.items||[]){ if(have.has(m.id)) continue;
       let file=new ArrayBuffer(0); try{ file=await (await (await ud.getFileHandle(m.fileStored)).getFile()).arrayBuffer(); }catch(e){}
       const {fileStored,...rest}=m; const u={...rest,file}; await DB.put(u); UPL.push(u); added++; }
+    try{ await DB.set("dirN",(meta.items||[]).length); }catch(e){}
     if(added) rebuild(); $("#fsNotice").style.display="none"; return true;
   }catch(e){ console.warn(e); return false; }
 }
