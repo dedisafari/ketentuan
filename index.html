@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Ketentuan BPR">
+<meta name="apple-mobile-web-app-title" content="DSY BPR">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
-<title>Ketentuan BPR</title>
+<title>DSY BPR</title>
 <style>
 :root{--navy:#6d1a24;--navy2:#8b2232;--bg:#f7f3f2;--card:#fff;--line:#e6dcda;--muted:#6b7280;--txt:#1f2933;--red:#b42318;--redbg:#fdecea;--green:#126b3a;--greenbg:#e7f5ec;--amber:#8a5a00;--amberbg:#fff4dc;--hl:#ffe58a}
 *{box-sizing:border-box}
@@ -122,6 +122,11 @@ th{background:#f1eee9}
 .hero .eyebrow{color:#f0c9cd}
 #q{border-color:#d9d3ca}
 footer{border-top-color:#e6e1da}
+.brandline{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#8b1e2b;font-weight:600;margin-bottom:1px}
+.hero .tagline{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:15px;color:#fff;opacity:.92;margin:-2px 0 6px}
+footer .ftag{font-style:italic;text-align:center}
+.aboutDsy{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+@media (max-width:700px){.brandline{font-size:9.5px;letter-spacing:.12em}}
 
 /* PWA / layar sentuh */
 html{-webkit-text-size-adjust:100%}
@@ -160,6 +165,7 @@ input[type=text],select{font-size:16px}
 <header>
   <div class="brandmark">DSY</div>
   <div>
+    <div class="brandline">Digital Supervisory Library</div>
     <h1>Ketentuan BPR Konvensional</h1>
     <div class="sub" id="hdrsub">Memuat data…</div>
   </div>
@@ -177,7 +183,7 @@ input[type=text],select{font-size:16px}
   <!-- CARI -->
   <section id="v-cari">
     <div class="hero" id="hero">
-      <div class="txt"><h2>Pencarian Ketentuan BPR Konvensional</h2>
+      <div class="txt"><div class="tagline">Your gateway to supervisory regulations</div><h2>Pencarian Ketentuan BPR Konvensional</h2>
         <div class="lead">Telusuri pasal demi pasal dari POJK, SEOJK, dan ketentuan terkait — bisa dipakai tanpa internet.</div>
         <div class="stats"><div><b id="stDoc">–</b>ketentuan</div><div><b id="stPas">–</b>pasal &amp; bagian</div><div><b id="stUpl">–</b>unggahan</div></div></div></div>
     <div class="card">
@@ -254,6 +260,7 @@ input[type=text],select{font-size:16px}
     <div class="card small">
       <b>Tentang data bawaan</b>
       <div id="aboutData" style="margin-top:6px"></div>
+      <div class="aboutDsy"><b>DSY</b> · Digital Supervisory Library &mdash; <i>Your gateway to supervisory regulations.</i> Dikembangkan oleh Dedi Safari Yapudin, Kantor OJK Provinsi Jawa Tengah.</div>
     </div>
   </section>
 </main>
@@ -272,9 +279,9 @@ input[type=text],select{font-size:16px}
   <div class="row" style="margin-top:12px"><button class="btn pri" id="cGo">Salin &amp; buka Claude</button><button class="btn" id="cCopy">Salin saja</button><span id="cMsg" class="small"></span></div>
 </div></div>
 
-<footer><span>Sumber data: SIKEPO OJK – Kodifikasi Ketentuan BPR Konvensional</span><span>Untuk keperluan internal · rujuk dokumen resmi</span></footer>
+<footer><span>Sumber data: SIKEPO OJK – Kodifikasi Ketentuan BPR Konvensional</span><span class="ftag">Your gateway to supervisory regulations</span><span>Untuk keperluan internal · rujuk dokumen resmi</span></footer>
 <script src="data/ketentuan.js"></script>
-<script>window.KB_UPDATE=null;window.APP_VER="2026.12.12-ac25ed";</script>
+<script>window.KB_UPDATE=null;window.APP_VER="2026.12.12-e39f1b";</script>
 <script src="lib/pdf.min.js"></script>
 <script src="lib/pdf.worker.min.js"></script>
 <script src="lib/mammoth.browser.min.js"></script>
