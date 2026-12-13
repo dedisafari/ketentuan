@@ -1,6 +1,6 @@
 {
- "name": "DSY · Ketentuan BPR Konvensional",
- "short_name": "DSY BPR",
+ "name": "Ketentuan BPR Konvensional",
+ "short_name": "BPR",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
