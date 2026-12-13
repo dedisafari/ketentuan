@@ -274,7 +274,7 @@ input[type=text],select{font-size:16px}
 
 <footer><span>Sumber data: SIKEPO OJK – Kodifikasi Ketentuan BPR Konvensional</span><span>Untuk keperluan internal · rujuk dokumen resmi</span></footer>
 <script src="data/ketentuan.js"></script>
-<script>window.KB_UPDATE=null;window.APP_VER="2026.12.12-a75858";</script>
+<script>window.KB_UPDATE=null;window.APP_VER="2026.12.12-ac25ed";</script>
 <script src="lib/pdf.min.js"></script>
 <script src="lib/pdf.worker.min.js"></script>
 <script src="lib/mammoth.browser.min.js"></script>
@@ -678,7 +678,7 @@ $("#contoh").innerHTML="Contoh: "+['BMPK pihak terkait','"pemindahan alamat kant
 (async()=>{
   try{ await DB.open(); UPL=await DB.all(); DIR=null; }catch(e){ console.warn("IndexedDB",e); }
   rebuild(); folderStatus();
-  $("#aboutData").innerHTML=`Sumber: ${esc(BASE.sumber||"")} · diambil ${esc(BASE.dibuat||"")}. ${BASE.docs.length} ketentuan bawaan (termasuk yang sudah dicabut, ditandai merah). Status "Berlaku" berarti tidak ada pencabutan yang tercatat di SIKEPO; tetap cek ketentuan terbaru. Tombol "PDF" membuka dokumen asli di situs SIKEPO (butuh internet).`;
+  $("#aboutData").innerHTML=`Sumber: ${esc(BASE.sumber||"")} · diambil ${esc(BASE.dibuat||"")}. ${BASE.docs.length} ketentuan bawaan (termasuk yang sudah dicabut, ditandai merah). Status ditelaah dari SIKEPO dan dari isi ketentuan pencabutnya (ketentuan penutup), termasuk pencabutan sebagian dan masa berlaku yang sudah berakhir; tetap cek ketentuan terbaru. Tombol "PDF" membuka dokumen asli di situs SIKEPO (butuh internet).`;
   swInit();
 
 })();
