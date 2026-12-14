@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="BPR">
+<meta name="apple-mobile-web-app-title" content="BPR &amp; BPRS">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
-<title>BPR</title>
+<title>BPR &amp; BPRS</title>
 <style>
 :root{--navy:#6d1a24;--navy2:#8b2232;--bg:#f7f3f2;--card:#fff;--line:#e6dcda;--muted:#6b7280;--txt:#1f2933;--red:#b42318;--redbg:#fdecea;--green:#126b3a;--greenbg:#e7f5ec;--amber:#8a5a00;--amberbg:#fff4dc;--hl:#ffe58a}
 *{box-sizing:border-box}
@@ -131,6 +131,8 @@ footer .ftag{font-style:italic;text-align:center}
 .vnav .btn{padding:4px 9px;line-height:1}
 #vCount{min-width:52px;text-align:center}
 mark.cur{background:#f59e0b;color:#111;box-shadow:0 0 0 2px #f59e0b}
+.badge.b-sc{background:#eef1f4;color:#3d4a57;border:1px solid #d6dde4}
+.badge.b-scs{background:#e8f3ec;color:#1f6b3a;border-color:#bfdcc9}
 
 /* PWA / layar sentuh */
 html{-webkit-text-size-adjust:100%}
@@ -170,7 +172,7 @@ input[type=text],select{font-size:16px}
   <div class="brandmark">DSY</div>
   <div>
     <div class="brandline">Digital Supervisory Library</div>
-    <h1>Ketentuan BPR Konvensional</h1>
+    <h1>Ketentuan BPR &amp; BPRS</h1>
     <div class="sub" id="hdrsub">Memuat data…</div>
   </div>
   <nav>
@@ -187,7 +189,7 @@ input[type=text],select{font-size:16px}
   <!-- CARI -->
   <section id="v-cari">
     <div class="hero" id="hero">
-      <div class="txt"><div class="tagline">Your gateway to supervisory regulations</div><h2>Pencarian Ketentuan BPR Konvensional</h2>
+      <div class="txt"><div class="tagline">Your gateway to supervisory regulations</div><h2>Pencarian Ketentuan BPR &amp; BPR Syariah</h2>
         <div class="lead">Telusuri pasal demi pasal dari POJK, SEOJK, dan ketentuan terkait — bisa dipakai tanpa internet.</div>
         <div class="stats"><div><b id="stDoc">–</b>ketentuan</div><div><b id="stPas">–</b>pasal &amp; bagian</div><div><b id="stUpl">–</b>unggahan</div></div></div></div>
     <div class="card">
@@ -196,6 +198,7 @@ input[type=text],select{font-size:16px}
         <button class="btn pri" id="btnCari">Cari</button>
       </div>
       <div class="row" style="margin-top:10px">
+        <select id="fScope" class="fScope" style="display:none" title="Jenis BPR"><option value="">BPR &amp; BPRS</option><option value="K">BPR Konvensional</option><option value="S">BPR Syariah</option></select>
         <select id="fJenis"><option value="">Semua jenis</option></select>
         <select id="fStatus"><option value="">Semua status</option><option value="Berlaku" selected>Hanya yang berlaku</option><option value="Dicabut">Hanya yang dicabut</option></select>
         <select id="fBidang" style="max-width:300px"><option value="">Semua bidang kodifikasi</option></select>
@@ -214,6 +217,7 @@ input[type=text],select{font-size:16px}
     <div class="card">
       <div class="row">
         <input type="text" id="dq" placeholder="Saring nomor / judul…" style="flex:1">
+        <select id="dScope" class="fScope" style="display:none" title="Jenis BPR"><option value="">BPR &amp; BPRS</option><option value="K">BPR Konvensional</option><option value="S">BPR Syariah</option></select>
         <select id="dJenis"><option value="">Semua jenis</option></select>
         <select id="dStatus"><option value="">Semua status</option><option>Berlaku</option><option>Dicabut</option></select>
         <select id="dBidang" style="max-width:280px"><option value="">Semua bidang</option></select>
@@ -283,9 +287,9 @@ input[type=text],select{font-size:16px}
   <div class="row" style="margin-top:12px"><button class="btn pri" id="cGo">Salin &amp; buka Claude</button><button class="btn" id="cCopy">Salin saja</button><span id="cMsg" class="small"></span></div>
 </div></div>
 
-<footer><span>Sumber data: SIKEPO OJK – Kodifikasi Ketentuan BPR Konvensional</span><span class="ftag">Your gateway to supervisory regulations</span><span>Untuk keperluan internal · rujuk dokumen resmi</span></footer>
+<footer><span>Sumber data: SIKEPO OJK – Kodifikasi Ketentuan BPR Konvensional dan BPR Syariah</span><span class="ftag">Your gateway to supervisory regulations</span><span>Untuk keperluan internal · rujuk dokumen resmi</span></footer>
 <script src="data/ketentuan.js"></script>
-<script>window.KB_UPDATE=null;window.APP_VER="2026.12.12-d09a6b";</script>
+<script>window.KB_UPDATE=null;window.APP_VER="2026.12.12-f043f8";</script>
 <script src="lib/pdf.min.js"></script>
 <script src="lib/pdf.worker.min.js"></script>
 <script src="lib/mammoth.browser.min.js"></script>
@@ -339,7 +343,7 @@ function rebuild(){
   UPL.sort((a,b)=>(a.added||0)-(b.added||0)).forEach(u=>{
     const di=DOCS.length;
     const ket=[]; if(u.cabut&&u.cabut.length)ket.push("Mencabut "+u.cabut.join(", ")); if(u.ubah&&u.ubah.length)ket.push("Mengubah "+u.ubah.join(", "));
-    DOCS.push({j:u.j,n:u.n,t:u.t,ju:u.ju,st:u.st,ket:ket.join("; "),k:u.k||[],src:u.src==="sikepo"?"sikepo":"upl",uid:u.id,np:u.np||0,pdf:u.pdf||null});
+    DOCS.push({j:u.j,n:u.n,t:u.t,ju:u.ju,st:u.st,ket:ket.join("; "),k:u.k||[],src:u.src==="sikepo"?"sikepo":"upl",uid:u.id,np:u.np||0,pdf:u.pdf||null,sc:u.sc||undefined});
     (u.ubah||[]).forEach(no=>{const d=byNo[normNo(no)];if(d){d.ket=(d.ket?d.ket+"; ":"")+`Diubah oleh ${u.j} ${u.n}`;}});
     (u.chunks||[]).forEach(c=>CHUNKS.push([di,c[0],c[1],c[2],c[3]||""]));
     (u.cabut||[]).forEach(no=>{const d=byNo[normNo(no)];if(d){d.st="Dicabut";d.ket=(d.ket?d.ket+"; ":"")+`Dicabut oleh ${u.j} ${u.n}${u.src==="sikepo"?"":" (unggahan)"}`;}});
@@ -378,7 +382,8 @@ function search(){
   lastTerms=groups.flatMap(g=>g.alts);
   if(!groups.length){$("#results").innerHTML='<div class="muted">Ketik kata kunci.</div>';$("#docHits").style.display="none";return;}
   const fj=$("#fJenis").value, fs=$("#fStatus").value, fb=$("#fBidang").value, fbag=$("#fBagian").value, fu=$("#fUnggah").checked;
-  const okDoc=DOCS.map(d=>(!fj||d.j===fj)&&(!fs||d.st===fs)&&(!fb||(d.k||[]).some(k=>k.startsWith(fb)))&&(!fu||d.src==="upl"));
+  const fsc=$("#fScope").value;
+  const okDoc=DOCS.map(d=>scopeOk(d,fsc)&&(!fj||d.j===fj)&&(!fs||d.st===fs)&&(!fb||(d.k||[]).some(k=>k.startsWith(fb)))&&(!fu||d.src==="upl"));
   const hits=[];
   for(let i=0;i<CHUNKS.length;i++){
     const c=CHUNKS[i]; if(!okDoc[c[0]]) continue;
@@ -421,7 +426,10 @@ function hl(text,terms){
   const re=new RegExp("("+ts.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\s+/g,"\\s+")).join("|")+")","gi");
   return h.replace(re,"<mark>$1</mark>");
 }
-function badge(d){return `<span class="badge b-jenis">${esc(d.j)}</span> `+(d.st==="Dicabut"?'<span class="badge b-dicabut">Dicabut</span>':'<span class="badge b-berlaku">Berlaku</span>')+(d.src==="upl"?' <span class="badge b-unggah">Unggahan</span>':"")+(d.src==="sikepo"?' <span class="badge b-unggah">Baru dari SIKEPO</span>':"");}
+/* cakupan: K = BPR Konvensional, S = BPR Syariah, KS = keduanya */
+function scopeOk(d,v){return !v||!d.sc||d.sc.includes(v);}
+function scBadge(d){return d.sc==="S"?' <span class="badge b-sc b-scs">BPRS</span>':d.sc==="KS"?' <span class="badge b-sc">BPR · BPRS</span>':d.sc==="K"?' <span class="badge b-sc">BPR</span>':"";}
+function badge(d){return `<span class="badge b-jenis">${esc(d.j)}</span>`+scBadge(d)+` `+(d.st==="Dicabut"?'<span class="badge b-dicabut">Dicabut</span>':'<span class="badge b-berlaku">Berlaku</span>')+(d.src==="upl"?' <span class="badge b-unggah">Unggahan</span>':"")+(d.src==="sikepo"?' <span class="badge b-unggah">Baru dari SIKEPO</span>':"");}
 const PER=30;
 function renderHits(page){
   const hits=window._hits||[]; const el=$("#results");
@@ -486,11 +494,11 @@ async function copyText(t){try{await navigator.clipboard.writeText(t);return tru
 
 /* ---------- daftar ---------- */
 function renderDaftar(){
-  const q=norm($("#dq").value), j=$("#dJenis").value, s=$("#dStatus").value, b=$("#dBidang").value;
-  const rows=DOCS.map((d,i)=>[d,i]).filter(([d])=>(!q||d.title.includes(q))&&(!j||d.j===j)&&(!s||d.st===s)&&(!b||(d.k||[]).some(k=>k.startsWith(b))))
+  const q=norm($("#dq").value), j=$("#dJenis").value, s=$("#dStatus").value, b=$("#dBidang").value, dsc=$("#dScope").value;
+  const rows=DOCS.map((d,i)=>[d,i]).filter(([d])=>scopeOk(d,dsc)&&(!q||d.title.includes(q))&&(!j||d.j===j)&&(!s||d.st===s)&&(!b||(d.k||[]).some(k=>k.startsWith(b))))
     .sort((a,b2)=>tglKey(b2[0].t)-tglKey(a[0].t));
   $("#dCount").textContent=`${rows.length} ketentuan`;
-  $("#dBody").innerHTML=rows.map(([d,i])=>`<tr class="${d.st==="Dicabut"?"dic":""}"><td>${esc(d.j)}</td><td><b>${esc(d.n)}</b>${d.src==="upl"?' <span class="badge b-unggah">Unggahan</span>':""}</td><td class="small">${esc(d.t)}</td><td>${esc(d.ju)}</td><td class="small">${d.st==="Dicabut"?'<span class="badge b-dicabut">Dicabut</span>':'<span class="badge b-berlaku">Berlaku</span>'} ${esc(d.ket||"")}</td><td><button class="btn sm" data-doc="${i}">Baca</button> ${pdfHref(d)?`<a class="btn sm" href="${pdfHref(d)}" target="_blank" rel="noopener">PDF</a>`:""}</td></tr>`).join("");
+  $("#dBody").innerHTML=rows.map(([d,i])=>`<tr class="${d.st==="Dicabut"?"dic":""}"><td>${esc(d.j)}</td><td><b>${esc(d.n)}</b>${scBadge(d)}${d.src==="upl"?' <span class="badge b-unggah">Unggahan</span>':""}</td><td class="small">${esc(d.t)}</td><td>${esc(d.ju)}</td><td class="small">${d.st==="Dicabut"?'<span class="badge b-dicabut">Dicabut</span>':'<span class="badge b-berlaku">Berlaku</span>'} ${esc(d.ket||"")}</td><td><button class="btn sm" data-doc="${i}">Baca</button> ${pdfHref(d)?`<a class="btn sm" href="${pdfHref(d)}" target="_blank" rel="noopener">PDF</a>`:""}</td></tr>`).join("");
 }
 
 /* ---------- upload ---------- */
@@ -630,6 +638,7 @@ async function processUpdates(interactive){
     try{ const fname=String(it.pdf||"").split("/").pop(); const f=await (await pd.getFileHandle(fname)).getFile();
       const {pages}=await extractText(f); const chunks=chunkPages(pages);
       const u={id:"s_"+it.sk,src:"sikepo",added:Date.now(),j:it.j,n:it.n,t:it.t,ju:it.ju,st:"Berlaku",cabut:it.cabut||[],ubah:it.ubah||[],k:[],np:pages.length,chunks,fileName:fname,fileType:"application/pdf",pdf:it.pdf,file:new ArrayBuffer(0)};
+      if(it.sc) u.sc=it.sc;
       await DB.put(u); UPL.push(u); done++; }
     catch(e){ fail.push(it.j+" "+it.n); }
   }
@@ -670,6 +679,8 @@ async function swInit(){
 function show(v){$$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$$("main>section").forEach(s=>s.classList.toggle("hidden",s.id!=="v-"+v));if(v==="cari")$("#q").focus();}
 $$("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
 $("#btnCari").onclick=search; $("#q").addEventListener("keydown",e=>{if(e.key==="Enter")search();});
+if(BASE.docs.some(d=>d.sc)) document.querySelectorAll(".fScope").forEach(e=>e.style.display="");
+["#fScope","#dScope"].forEach(s=>$(s).addEventListener("change",()=>{ if(s==="#fScope"){ if($("#q").value.trim())search(); } else renderDaftar(); }));
 ["#fJenis","#fStatus","#fBidang","#fBagian","#fUnggah"].forEach(s=>$(s).addEventListener("change",()=>{if($("#q").value.trim())search();}));
 ["#dq","#dJenis","#dStatus","#dBidang"].forEach(s=>$(s).addEventListener("input",renderDaftar));
 $("#uSimpan").onclick=doUpload;

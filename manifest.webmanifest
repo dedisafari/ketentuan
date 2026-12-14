@@ -1,6 +1,6 @@
 {
- "name": "Ketentuan BPR Konvensional",
- "short_name": "BPR",
+ "name": "Ketentuan BPR & BPRS",
+ "short_name": "BPR & BPRS",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
