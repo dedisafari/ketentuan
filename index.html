@@ -289,7 +289,7 @@ input[type=text],select{font-size:16px}
 
 <footer><span>Sumber data: SIKEPO OJK – Kodifikasi Ketentuan BPR Konvensional dan BPR Syariah</span><span class="ftag">Your gateway to supervisory regulations</span><span>Untuk keperluan internal · rujuk dokumen resmi</span></footer>
 <script src="data/ketentuan.js"></script>
-<script>window.KB_UPDATE=null;window.APP_VER="2026.12.17-61c187";</script>
+<script>window.KB_UPDATE=null;window.APP_VER="2026.12.17-0f312d";</script>
 <script src="lib/pdf.min.js"></script>
 <script src="lib/pdf.worker.min.js"></script>
 <script src="lib/mammoth.browser.min.js"></script>
@@ -447,8 +447,10 @@ function renderHits(page){
    (hits.length>PER?`<div class="pager">${page>0?`<button class="btn sm" data-pg="${page-1}">‹ Sebelumnya</button>`:""}${(page+1)*PER<hits.length?`<button class="btn sm" data-pg="${page+1}">Berikutnya ›</button>`:""}</div>`:"");
 }
 const SIK="https://sikepo.ojk.go.id/SIKEPO/DatabasePeraturan/PeraturanUtuh/";
-function pdfHref(d){return d.sk?SIK+encodeURIComponent(d.sk):null;}
+const JDIH="https://jdih.ojk.go.id/Web/ViewPeraturan/Detail/";
+function pdfHref(d){if(!d.sk)return null; if(String(d.sk).startsWith("jdih-"))return JDIH+encodeURIComponent(String(d.sk).slice(5))+"/All/"; return SIK+encodeURIComponent(d.sk);}
 function pdfBtn(d,pg){
+  if(d.sk&&String(d.sk).startsWith("jdih-")) return `<a class="btn sm" href="${pdfHref(d)}" target="_blank" rel="noopener">Dokumen di JDIH OJK</a>`;
   if(pdfHref(d)) return `<a class="btn sm" href="${pdfHref(d)}#page=${pg}" target="_blank" rel="noopener">PDF SIKEPO hal. ${pg}</a>`;
   if(d.src==="sikepo") return "";
   return `<button class="btn sm" data-uplpdf="${d.uid}" data-pg="${pg}">Buka file asli</button>`;
@@ -671,7 +673,7 @@ async function swInit(){
     const reg=await navigator.serviceWorker.register("sw.js");
     navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(window.__swReload) return; window.__swReload=1; location.reload(); });
     const ready=await navigator.serviceWorker.ready;
-    if(st) st.innerHTML=`Versi aplikasi: <b>${esc(window.APP_VER||"-")}</b> · Data: <b>${esc(BASE.dibuat||"")}</b> · Mode offline: <b style="color:var(--green)">aktif</b>`+(standalone?"":` · <span class="muted">Belum dipasang ke Layar Utama (Safari: Bagikan → Tambahkan ke Layar Utama)</span>`);
+    if(st) st.innerHTML=`Versi aplikasi: <b>${esc(BASE.ver||window.APP_VER||"-")}</b> · Data: <b>${esc(BASE.dibuat||"")}</b> · Mode offline: <b style="color:var(--green)">aktif</b>`+(standalone?"":` · <span class="muted">Belum dipasang ke Layar Utama (Safari: Bagikan → Tambahkan ke Layar Utama)</span>`);
     $("#btnCekUpd").onclick=async()=>{ $("#cekMsg").textContent="Memeriksa…"; try{ await reg.update(); setTimeout(()=>{ $("#cekMsg").textContent=reg.installing||reg.waiting?"Versi baru sedang dipasang, aplikasi akan dimuat ulang.":"Sudah versi terbaru."; },1500);}catch(e){ $("#cekMsg").textContent="Tidak bisa memeriksa (offline?)."; } };
     if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
   }catch(e){ if(st) st.textContent="Mode offline belum aktif: "+e.message; }
