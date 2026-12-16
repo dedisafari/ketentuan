@@ -1,4 +1,4 @@
-const VER="2026.12.15-ca5561";
+const VER="2026.12.17-61c187";
 const CACHE="ketentuan-bpr-"+VER;
 const FILES=["./", "index.html", "manifest.webmanifest", "data/ketentuan.js", "lib/pdf.min.js", "lib/pdf.worker.min.js", "lib/mammoth.browser.min.js", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:"reload"})))).then(()=>self.skipWaiting()));});

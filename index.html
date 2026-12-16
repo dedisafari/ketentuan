@@ -289,7 +289,7 @@ input[type=text],select{font-size:16px}
 
 <footer><span>Sumber data: SIKEPO OJK – Kodifikasi Ketentuan BPR Konvensional dan BPR Syariah</span><span class="ftag">Your gateway to supervisory regulations</span><span>Untuk keperluan internal · rujuk dokumen resmi</span></footer>
 <script src="data/ketentuan.js"></script>
-<script>window.KB_UPDATE=null;window.APP_VER="2026.12.15-ca5561";</script>
+<script>window.KB_UPDATE=null;window.APP_VER="2026.12.17-61c187";</script>
 <script src="lib/pdf.min.js"></script>
 <script src="lib/pdf.worker.min.js"></script>
 <script src="lib/mammoth.browser.min.js"></script>
@@ -341,6 +341,7 @@ function rebuild(){
   // apply uploads
   const byNo={}; DOCS.forEach(d=>{byNo[normNo(d.n)]=d;});
   UPL.sort((a,b)=>(a.added||0)-(b.added||0)).forEach(u=>{
+    const bx=byNo[normNo(u.n)]; if(u.src==="sikepo"&&bx&&bx.src==="base"&&bx.j===u.j) return; // sudah masuk data bawaan
     const di=DOCS.length;
     const ket=[]; if(u.cabut&&u.cabut.length)ket.push("Mencabut "+u.cabut.join(", ")); if(u.ubah&&u.ubah.length)ket.push("Mengubah "+u.ubah.join(", "));
     DOCS.push({j:u.j,n:u.n,t:u.t,ju:u.ju,st:u.st,ket:ket.join("; "),k:u.k||[],src:u.src==="sikepo"?"sikepo":"upl",uid:u.id,np:u.np||0,pdf:u.pdf||null,sc:u.sc||undefined});
@@ -619,12 +620,12 @@ async function loadFromFolder(interactive){
 }
 
 /* ---------- pembaruan dari SIKEPO ---------- */
-function pendingUpd(){const U=window.KB_UPDATE;if(!U||!U.items)return[];const ids=new Set(BASE.docs.map(d=>d.sk));return U.items.filter(it=>!ids.has(it.sk)&&!UPL.some(u=>u.id==="s_"+it.sk));}
+function pendingUpd(){const U=window.KB_UPDATE;if(!U||!U.items)return[];const ids=new Set(BASE.docs.map(d=>d.sk)),nos=new Set(BASE.docs.map(d=>d.j+"|"+normNo(d.n)));return U.items.filter(it=>!ids.has(it.sk)&&!nos.has(it.j+"|"+normNo(it.n))&&!UPL.some(u=>u.id==="s_"+it.sk));}
 function renderUpdList(){
   const U=window.KB_UPDATE, el=$("#updList"), st=$("#updStatus"); if(!el) return;
   const got=UPL.filter(u=>u.src==="sikepo"), pend=pendingUpd();
   st.innerHTML=`Data bawaan: ${esc(BASE.dibuat||"")} · Update terakhir: <b>${U&&U.diperbarui?esc(U.diperbarui):"belum pernah"}</b>`+(pend.length?` · <span style="color:var(--red)">${pend.length} ketentuan baru menunggu diproses</span>`:"");
-  el.innerHTML=got.length?`<div class="small"><b>Ketentuan baru dari SIKEPO (${got.length})</b></div><table class="small"><tr><th>Ketentuan</th><th>Tanggal</th><th>Mencabut / mengubah</th></tr>`+got.map(u=>`<tr><td><b>${esc(u.j+" "+u.n)}</b> – ${esc(u.ju)}</td><td>${esc(u.t)}</td><td>${esc([(u.cabut||[]).join(", "),(u.ubah||[]).join(", ")].filter(Boolean).join(" · ")||"-")}</td></tr>`).join("")+"</table>":"";
+  el.innerHTML=got.length?`<div class="small"><b>Ketentuan baru dari SIKEPO/JDIH OJK (${got.length})</b></div><table class="small"><tr><th>Ketentuan</th><th>Tanggal</th><th>Mencabut / mengubah</th></tr>`+got.map(u=>`<tr><td><b>${esc(u.j+" "+u.n)}</b> – ${esc(u.ju)}</td><td>${esc(u.t)}</td><td>${esc([(u.cabut||[]).join(", "),(u.ubah||[]).join(", ")].filter(Boolean).join(" · ")||"-")}</td></tr>`).join("")+"</table>":"";
 }
 async function processUpdates(interactive){
   const pend=pendingUpd(); const n=$("#fsNotice"); if(!pend.length){ if(interactive){n.style.display="block";n.innerHTML="Tidak ada ketentuan baru yang perlu diproses.";} return; }
