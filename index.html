@@ -287,9 +287,9 @@ input[type=text],select{font-size:16px}
   <div class="row" style="margin-top:12px"><button class="btn pri" id="cGo">Salin &amp; buka Claude</button><button class="btn" id="cCopy">Salin saja</button><span id="cMsg" class="small"></span></div>
 </div></div>
 
-<footer><span>Sumber data: SIKEPO OJK – Kodifikasi Ketentuan BPR Konvensional dan BPR Syariah</span><span class="ftag">Your gateway to supervisory regulations</span><span>Untuk keperluan internal · rujuk dokumen resmi</span></footer>
+<footer><span>Sumber data: SIKEPO dan JDIH OJK – Ketentuan BPR Konvensional dan BPR Syariah</span><span class="ftag">Your gateway to supervisory regulations</span><span>Untuk keperluan internal · rujuk dokumen resmi</span></footer>
 <script src="data/ketentuan.js"></script>
-<script>window.KB_UPDATE=null;window.APP_VER="2026.12.17-0f312d";</script>
+<script>window.KB_UPDATE=null;window.APP_VER="2026.12.17-a3f37b";</script>
 <script src="lib/pdf.min.js"></script>
 <script src="lib/pdf.worker.min.js"></script>
 <script src="lib/mammoth.browser.min.js"></script>
@@ -718,7 +718,7 @@ $("#contoh").innerHTML="Contoh: "+['BMPK pihak terkait','"pemindahan alamat kant
 (async()=>{
   try{ await DB.open(); UPL=await DB.all(); DIR=null; }catch(e){ console.warn("IndexedDB",e); }
   rebuild(); folderStatus();
-  $("#aboutData").innerHTML=`Sumber: ${esc(BASE.sumber||"")} · diambil ${esc(BASE.dibuat||"")}. ${BASE.docs.length} ketentuan bawaan (termasuk yang sudah dicabut, ditandai merah). Status ditelaah dari SIKEPO dan dari isi ketentuan pencabutnya (ketentuan penutup), termasuk pencabutan sebagian dan masa berlaku yang sudah berakhir; tetap cek ketentuan terbaru. Tombol "PDF" membuka dokumen asli di situs SIKEPO (butuh internet).`;
+  $("#aboutData").innerHTML=`Sumber: ${esc(BASE.sumber||"")} · diambil ${esc(BASE.dibuat||"")}. ${BASE.docs.length} ketentuan bawaan (termasuk yang sudah dicabut, ditandai merah). Status ditelaah dari SIKEPO dan dari isi ketentuan pencabutnya (ketentuan penutup), termasuk pencabutan sebagian dan masa berlaku yang sudah berakhir; tetap cek ketentuan terbaru. Tombol "PDF" membuka dokumen asli di situs SIKEPO atau JDIH OJK (butuh internet).`;
   swInit();
 
 })();
