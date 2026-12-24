@@ -289,7 +289,7 @@ input[type=text],select{font-size:16px}
 
 <footer><span>Sumber data: SIKEPO dan JDIH OJK – Ketentuan BPR Konvensional dan BPR Syariah</span><span class="ftag">Your gateway to supervisory regulations</span><span>Untuk keperluan internal · rujuk dokumen resmi</span></footer>
 <script src="data/ketentuan.js"></script>
-<script>window.KB_UPDATE=null;window.APP_VER="2026.12.18-b29857";</script>
+<script>window.KB_UPDATE=null;window.APP_VER="2026.12.24-fd75c0";</script>
 <script src="lib/pdf.min.js"></script>
 <script src="lib/pdf.worker.min.js"></script>
 <script src="lib/mammoth.browser.min.js"></script>
@@ -514,7 +514,8 @@ async function extractText(file){
     const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise; const pages=[];
     for(let p=1;p<=pdf.numPages;p++){
       const tc=await (await pdf.getPage(p)).getTextContent(); let lines=[],cur="",lastY=null;
-      for(const it of tc.items){const y=Math.round(it.transform[5]);if(lastY!==null&&Math.abs(y-lastY)>3){lines.push(cur);cur="";}cur+=(cur&&!cur.endsWith(" ")&&!it.str.startsWith(" ")?" ":"")+it.str;lastY=y;if(it.hasEOL){lines.push(cur);cur="";lastY=null;}}
+      let lastEnd=null;
+      for(const it of tc.items){const y=Math.round(it.transform[5]),x=it.transform[4],fz=Math.hypot(it.transform[0],it.transform[1])||10;if(lastY!==null&&Math.abs(y-lastY)>3){lines.push(cur);cur="";lastEnd=null;}const gap=lastEnd===null?1e9:x-lastEnd;cur+=(cur&&it.str&&!cur.endsWith(" ")&&!it.str.startsWith(" ")&&(gap>fz*0.12||gap<-fz)?" ":"")+it.str;lastY=y;lastEnd=x+(it.width||0);if(it.hasEOL){lines.push(cur);cur="";lastY=null;lastEnd=null;}}
       lines.push(cur); pages.push(lines.join("\n")); setProg(Math.round(p/pdf.numPages*90));
     }
     return {pages};
@@ -622,7 +623,7 @@ async function loadFromFolder(interactive){
 }
 
 /* ---------- pembaruan dari SIKEPO ---------- */
-function pendingUpd(){const U=window.KB_UPDATE;if(!U||!U.items)return[];const ids=new Set(BASE.docs.map(d=>d.sk)),nos=new Set(BASE.docs.map(d=>d.j+"|"+normNo(d.n)));return U.items.filter(it=>!ids.has(it.sk)&&!nos.has(it.j+"|"+normNo(it.n))&&!UPL.some(u=>u.id==="s_"+it.sk));}
+function pendingUpd(){const U=window.KB_UPDATE;if(!U||!U.items)return[];const ids=new Set(BASE.docs.map(d=>d.sk)),nos=new Set(BASE.docs.map(d=>d.j+"|"+normNo(d.n)));return U.items.filter(it=>!ids.has(it.sk)&&!nos.has(it.j+"|"+normNo(it.n))&&!UPL.some(u=>u.id==="s_"+it.sk&&u.ex>=2));} /* ex<2: dibaca ulang dengan pembaca PDF baru */
 function renderUpdList(){
   const U=window.KB_UPDATE, el=$("#updList"), st=$("#updStatus"); if(!el) return;
   const got=UPL.filter(u=>u.src==="sikepo"), pend=pendingUpd();
@@ -642,7 +643,7 @@ async function processUpdates(interactive){
       const {pages}=await extractText(f); const chunks=chunkPages(pages);
       const u={id:"s_"+it.sk,src:"sikepo",added:Date.now(),j:it.j,n:it.n,t:it.t,ju:it.ju,st:"Berlaku",cabut:it.cabut||[],ubah:it.ubah||[],k:[],np:pages.length,chunks,fileName:fname,fileType:"application/pdf",pdf:it.pdf,file:new ArrayBuffer(0)};
       if(it.sc) u.sc=it.sc;
-      await DB.put(u); UPL.push(u); done++; }
+      u.ex=2; await DB.put(u); const ix=UPL.findIndex(x=>x.id===u.id); if(ix>=0) UPL[ix]=u; else UPL.push(u); done++; }
     catch(e){ fail.push(it.j+" "+it.n); }
   }
   setProg(null); rebuild();
