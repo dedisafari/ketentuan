@@ -134,6 +134,20 @@ mark.cur{background:#f59e0b;color:#111;box-shadow:0 0 0 2px #f59e0b}
 .badge.b-sc{background:#eef1f4;color:#3d4a57;border:1px solid #d6dde4}
 .badge.b-scs{background:#e8f3ec;color:#1f6b3a;border-color:#bfdcc9}
 
+/* FLOATING-FROSTED */
+body{background:#e4e0db!important}
+body::before{content:"";position:fixed;inset:-40px;z-index:-1;background:url(img/kantor_ojk_jateng.jpg) center/cover no-repeat;filter:blur(16px) saturate(1.15);opacity:.8}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(246,244,241,.4))}
+header{background:rgba(255,255,255,.8)!important;border:1px solid rgba(255,255,255,.6)!important;border-bottom:3px solid #8b1e2b!important;box-shadow:0 8px 28px rgba(40,20,20,.12)!important;margin:12px 16px 0;border-radius:16px;top:12px!important;isolation:isolate}
+header::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35)}
+main{padding-top:16px!important}
+.hero{box-shadow:0 10px 30px rgba(20,10,10,.25)!important}
+.card,.panel{background:rgba(255,255,255,.58)!important;backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);border:1px solid rgba(255,255,255,.6)!important;box-shadow:0 8px 28px rgba(40,20,20,.12)!important;}
+input,select{background:rgba(255,255,255,.88)!important}
+@media (max-width:820px){header{margin:8px 10px 0;top:8px!important} nav{background:rgba(255,255,255,.8)!important;backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);border:1px solid rgba(255,255,255,.6)!important;box-shadow:0 8px 28px rgba(40,20,20,.12)!important;left:10px!important;right:10px!important;bottom:10px!important;border-radius:18px;padding:6px!important}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.panel{background:rgba(255,255,255,.9)!important}header{background:rgba(255,255,255,.95)!important}}
+@media print{body::before,body::after{display:none}}
+
 /* PWA / layar sentuh */
 html{-webkit-text-size-adjust:100%}
 body{padding-bottom:env(safe-area-inset-bottom)}
@@ -289,7 +303,7 @@ input[type=text],select{font-size:16px}
 
 <footer><span>Sumber data: SIKEPO dan JDIH OJK – Ketentuan BPR Konvensional dan BPR Syariah</span><span class="ftag">Your gateway to supervisory regulations</span><span>Untuk keperluan internal · rujuk dokumen resmi</span></footer>
 <script src="data/ketentuan.js"></script>
-<script>window.KB_UPDATE=null;window.APP_VER="2026.12.24-fd75c0";</script>
+<script>window.KB_UPDATE=null;window.APP_VER="2026.12.24-b53479";</script>
 <script src="lib/pdf.min.js"></script>
 <script src="lib/pdf.worker.min.js"></script>
 <script src="lib/mammoth.browser.min.js"></script>
