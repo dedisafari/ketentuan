@@ -179,9 +179,30 @@ input[type=text],select{font-size:16px}
   th{top:0}
   footer{flex-direction:column;gap:4px;margin-bottom:80px}
 }
+/* PASANG APLIKASI */
+.pasang{display:flex;align-items:center;gap:12px;padding:10px 12px}
+.pasang img{width:44px;height:44px;border-radius:10px;flex:none}
+.pasang .pt{flex:1;min-width:0;line-height:1.35}
+.pasang .pt b{display:block;color:#23262b}
+.pasang .pt span{font-size:12.5px;color:#4b5058}
+.pasang .px{border:none;background:none;font-size:22px;line-height:1;color:#5b6068;cursor:pointer;min-width:36px;min-height:36px;padding:0}
+#mPasang .box{max-width:460px}
+#mPasang h3{margin:0 34px 4px 0}
+.pstep{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line);line-height:1.5}
+.pstep .no{flex:none;width:26px;height:26px;border-radius:50%;background:#8b1e2b;color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;font-size:13.5px}
+.pstep .is{flex:1;min-width:0}
+.pstep svg.ik{width:20px;height:20px;vertical-align:-4px;margin:0 2px}
+.pbar{display:flex;align-items:center;justify-content:space-around;gap:8px;background:#f2f2f7;border:1px solid #dcdce2;border-radius:12px;padding:8px 10px;margin-top:8px;color:#0a6fe0}
+.pbar svg{width:22px;height:22px;display:block}
+.pbar .al{flex:1;background:#fff;border-radius:8px;padding:4px 8px;font-size:12px;color:#3c3f45;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbar .tk{border:3px solid #d61f2c;border-radius:10px;padding:4px;margin:-4px 0}
+.pmenu{display:flex;align-items:center;justify-content:space-between;background:#f2f2f7;border:1px solid #dcdce2;border-radius:10px;padding:8px 12px;margin-top:8px;color:#1c1c1e;font-weight:600}
+.pmenu svg{width:20px;height:20px}
+@media print{.pasang{display:none}}
 </style>
 </head>
 <body>
+<script>window.__bip=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__bip=e;if(window.__bipSiap)window.__bipSiap();});</script>
 <header>
   <div class="brandmark">DSY</div>
   <div>
@@ -199,6 +220,7 @@ input[type=text],select{font-size:16px}
 </header>
 <main>
   <div class="notice" id="fsNotice"></div>
+  <div class="card pasang hidden" id="pasangBar"><img src="icons/icon-192.png" alt=""><div class="pt"><b id="pasangJudul">Pasang aplikasi</b><span>Buka langsung dari ikon, bisa tanpa internet</span></div><button class="btn pri" id="btnPasang">Pasang</button><button class="px" id="pasangTutup" aria-label="Tutup">&times;</button></div>
 
   <!-- CARI -->
   <section id="v-cari">
@@ -272,6 +294,7 @@ input[type=text],select{font-size:16px}
       <h3 style="margin-top:0">Status aplikasi</h3>
       <div id="swSt" class="small" style="margin-bottom:10px">Memeriksa…</div>
       <div class="row"><button class="btn pri" id="btnCekUpd">Periksa versi terbaru</button><span id="cekMsg" class="small"></span></div>
+      <div class="row hidden" id="pasangData" style="margin-top:10px"><button class="btn" id="btnPasang2">Pasang aplikasi di perangkat ini</button></div>
       <p class="small muted" style="margin-bottom:0">Data ketentuan disimpan di perangkat ini sehingga pencarian tetap jalan tanpa internet. Pembaruan data dilakukan dari PC, lalu otomatis diambil iPad/iPhone saat ada internet.</p>
     </div>
     <div class="card">
@@ -291,6 +314,8 @@ input[type=text],select{font-size:16px}
 
 <div class="modal" id="mView"><div class="box"><button class="x" data-close>&times;</button><div id="viewHead"></div><div class="viewer"><div class="toc" id="viewToc"></div><div class="vtext" id="viewText"></div></div></div></div>
 
+<div class="modal" id="mPasang"><div class="box"><button class="x" data-close aria-label="Tutup">&times;</button><h3 id="pasangJudul2">Pasang aplikasi</h3><div id="pasangIsi"></div></div></div>
+
 <div class="modal" id="mClaude"><div class="box"><button class="x" data-close>&times;</button>
   <h3 style="margin-top:0">Diskusikan dengan Claude</h3>
   <p class="small muted">Aplikasi menyusun pertanyaan Anda beserta kutipan pasal yang dipilih. Klik "Salin &amp; buka Claude", lalu tempel di kotak chat Claude. Bagian ini butuh internet.</p>
@@ -303,7 +328,7 @@ input[type=text],select{font-size:16px}
 
 <footer><span>Sumber data: SIKEPO dan JDIH OJK – Ketentuan BPR Konvensional dan BPR Syariah</span><span class="ftag">Your gateway to supervisory regulations</span><span>Untuk keperluan internal · rujuk dokumen resmi</span></footer>
 <script src="data/ketentuan.js"></script>
-<script>window.KB_UPDATE=null;window.APP_VER="2026.12.25-th0fix";</script>
+<script>window.KB_UPDATE=null;window.APP_VER="2026.12.25-pasang1";</script>
 <script src="lib/pdf.min.js"></script>
 <script src="lib/pdf.worker.min.js"></script>
 <script src="lib/mammoth.browser.min.js"></script>
@@ -685,14 +710,67 @@ async function swInit(){
   const standalone=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;
   if(!("serviceWorker" in navigator)){ if(st) st.textContent="Browser ini tidak mendukung mode offline."; return; }
   try{
+    const lama=!!navigator.serviceWorker.controller; /* kunjungan pertama tidak perlu dimuat ulang */
     const reg=await navigator.serviceWorker.register("sw.js");
-    navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(window.__swReload) return; window.__swReload=1; location.reload(); });
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!lama||window.__swReload) return; window.__swReload=1; location.reload(); });
     const ready=await navigator.serviceWorker.ready;
-    if(st) st.innerHTML=`Versi aplikasi: <b>${esc(BASE.ver||window.APP_VER||"-")}</b> · Data: <b>${esc(BASE.dibuat||"")}</b> · Mode offline: <b style="color:var(--green)">aktif</b>`+(standalone?"":` · <span class="muted">Belum dipasang ke Layar Utama (Safari: Bagikan → Tambahkan ke Layar Utama)</span>`);
+    if(st) st.innerHTML=`Versi aplikasi: <b>${esc(BASE.ver||window.APP_VER||"-")}</b> · Data: <b>${esc(BASE.dibuat||"")}</b> · Mode offline: <b style="color:var(--green)">aktif</b>`+(standalone?"":` · <span class="muted">Belum dibuka dari ikon aplikasi</span>`);
     $("#btnCekUpd").onclick=async()=>{ $("#cekMsg").textContent="Memeriksa…"; try{ await reg.update(); setTimeout(()=>{ $("#cekMsg").textContent=reg.installing||reg.waiting?"Versi baru sedang dipasang, aplikasi akan dimuat ulang.":"Sudah versi terbaru."; },1500);}catch(e){ $("#cekMsg").textContent="Tidak bisa memeriksa (offline?)."; } };
     if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
   }catch(e){ if(st) st.textContent="Mode offline belum aktif: "+e.message; }
 }
+/* ---------- pasang aplikasi ---------- */
+const PASANG=(()=>{
+  const ua=navigator.userAgent, KEY="pasang:"+location.pathname, TUNDA=14*864e5;
+  const ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const ipad=ios&&!/iPhone|iPod/.test(ua), android=/Android|HarmonyOS/i.test(ua), huawei=/HuaweiBrowser/i.test(ua);
+  const dalamApp=/FBAN|FBAV|Instagram|MicroMessenger|\bLine\/|; wv\)/.test(ua)||(ios&&!/Safari\//.test(ua));
+  const iosLain=ios&&/CriOS|EdgiOS|FxiOS|OPiOS/.test(ua);
+  const terpasang=()=>!!navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+  const alat=ipad?"iPad ini":ios?"iPhone ini":android?"HP ini":"komputer ini";
+  const nama=document.title;
+  const S=p=>`<svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const bagi=S('<path d="M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2"/>'), tambah=S('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>');
+  const kiri=S('<path d="M15 5l-7 7 7 7"/>'), kanan=S('<path d="M9 5l7 7-7 7"/>'), buku=S('<path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.500c-3-.5-6 0-8 1.500zM12 6v14"/>'), tab=S('<rect x="8" y="4" width="12" height="12" rx="2"/><path d="M16 16v4H4V8h4"/>');
+  const langkah=a=>a.map((x,i)=>`<div class="pstep"><div class="no">${i+1}</div><div class="is">${x}</div></div>`).join("");
+  const salin='<div class="row" style="margin-top:10px"><button class="btn pri" id="pSalin">Salin alamat</button><span id="pMsg" class="small"></span></div>';
+  function isi(){
+    if(dalamApp) return langkah([`Salin alamat aplikasi ini.${salin}`,`Buka <b>${ios?"Safari":huawei?"Huawei Browser":"Chrome"}</b>, tempel alamatnya, lalu buka.`,"Ketuk <b>Pasang</b> di halaman yang terbuka."]);
+    if(iosLain) return `<p class="small muted">Di ${ipad?"iPad":"iPhone"}, cara paling mudah adalah lewat Safari.</p>`+langkah([`Salin alamat aplikasi ini.${salin}`,"Buka <b>Safari</b>, tempel alamatnya, lalu buka.","Ketuk <b>Pasang</b> dan ikuti petunjuknya."]);
+    if(ios) return langkah([
+      `Ketuk tombol <b>Bagikan</b> ${bagi} di ${ipad?"kanan atas":"bagian bawah"} Safari.`+(ipad?`<div class="pbar">${kiri}${kanan}<span class="al">${esc(location.host)}</span><span class="tk">${bagi}</span>${tab}</div>`:`<div class="pbar">${kiri}${kanan}<span class="tk">${bagi}</span>${buku}${tab}</div>`)+'<div class="small muted" style="margin-top:6px">Tidak terlihat? Ketuk <b>•••</b> dulu, lalu <b>Bagikan</b>.</div>',
+      `Gulir ke bawah, lalu pilih <b>Tambah ke Layar Utama</b>.<div class="pmenu"><span>Tambah ke Layar Utama</span>${tambah}</div>`,
+      "Ketuk <b>Tambah</b> di kanan atas. Ikon DSY muncul di Layar Utama."]);
+    if(huawei) return langkah(["Ketuk tombol menu Huawei Browser.","Pilih <b>Tambahkan ke layar beranda</b>.","Ketuk <b>Tambahkan</b>. Ikon DSY muncul di layar beranda."]);
+    if(android) return langkah(["Ketuk menu <b>⋮</b> di kanan atas browser.","Pilih <b>Tambahkan ke layar utama</b> atau <b>Instal aplikasi</b>.","Pilih <b>Instal</b>. Ikon DSY muncul di layar utama."])+'<p class="small muted">Bila menunya tidak ada, aplikasi mungkin sudah terpasang. Cari ikon DSY di daftar aplikasi.</p>';
+    if(/Edg\//.test(ua)) return langkah(["Klik menu <b>•••</b> di kanan atas Edge.","Pilih <b>More tools</b> (Alat lainnya), lalu <b>Apps</b> (Aplikasi).","Klik <b>Install</b> (Instal)."])+'<p class="small muted">Bila pilihan Install tidak ada, aplikasi mungkin sudah terpasang. Cari di menu Start.</p>';
+    if(/Chrome\//.test(ua)) return langkah(["Klik menu <b>⋮</b> di kanan atas Chrome.","Pilih <b>Transmisikan, simpan, dan bagikan</b>.","Klik <b>Instal halaman sebagai aplikasi</b>."])+'<p class="small muted">Bila pilihan itu tidak ada, aplikasi mungkin sudah terpasang. Cari di menu Start.</p>';
+    return langkah([`Salin alamat aplikasi ini.${salin}`,"Buka di <b>Microsoft Edge</b> atau <b>Google Chrome</b>.","Klik <b>Pasang</b> di halaman yang terbuka."]);
+  }
+  const tutupBar=()=>$("#pasangBar").classList.add("hidden");
+  const tunda=()=>{ try{ localStorage.setItem(KEY,Date.now()); }catch(e){} tutupBar(); };
+  const ditunda=()=>{ try{ return Date.now()-(+localStorage.getItem(KEY)||0)<TUNDA; }catch(e){ return false; } };
+  async function mulai(){
+    const p=window.__bip;
+    if(p){ window.__bip=null; try{ await p.prompt(); const r=await p.userChoice; if(r&&r.outcome==="accepted") tutupBar(); else tunda(); return; }catch(e){} }
+    $("#pasangIsi").innerHTML=isi(); $("#mPasang").style.display="flex";
+    const s=$("#pSalin"); if(s) s.onclick=async()=>{ $("#pMsg").textContent=(await copyText(location.href.split(/[?#]/)[0]))?"Alamat tersalin.":"Gagal menyalin."; };
+  }
+  function tampil(){
+    if(terpasang()){ tutupBar(); $("#pasangData").classList.add("hidden"); return; }
+    $("#pasangData").classList.remove("hidden");
+    const manual=ios||huawei||dalamApp||(android&&!("onbeforeinstallprompt" in window));
+    if((window.__bip||manual)&&!ditunda()) $("#pasangBar").classList.remove("hidden");
+  }
+  function init(){
+    $("#pasangJudul").textContent=`Pasang ${nama} di ${alat}`; $("#pasangJudul2").textContent=`Pasang ${nama} di ${alat}`;
+    $("#btnPasang").onclick=mulai; $("#btnPasang2").onclick=mulai; $("#pasangTutup").onclick=tunda;
+    window.__bipSiap=tampil;
+    window.addEventListener("appinstalled",()=>{ window.__bip=null; tutupBar(); $("#mPasang").style.display="none"; });
+    tampil();
+  }
+  return {init};
+})();
 /* ---------- events ---------- */
 function show(v){$$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$$("main>section").forEach(s=>s.classList.toggle("hidden",s.id!=="v-"+v));if(v==="cari")$("#q").focus();}
 $$("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
@@ -730,6 +808,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")$$(".modal").forEach
 $("#contoh").innerHTML="Contoh: "+['BMPK pihak terkait','"pemindahan alamat kantor pusat"','direktur kepatuhan','PKK pejabat eksekutif','agunan yang diambil alih','restrukturisasi kredit','sanksi denda laporan bulanan'].map(x=>`<span class="chip" data-q='${esc(x)}'>${esc(x)}</span>`).join("");
 
 /* ---------- init ---------- */
+PASANG.init();
 (async()=>{
   try{ await DB.open(); UPL=await DB.all(); DIR=null; }catch(e){ console.warn("IndexedDB",e); }
   rebuild(); folderStatus();
