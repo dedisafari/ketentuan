@@ -328,7 +328,7 @@ input[type=text],select{font-size:16px}
 
 <footer><span>Sumber data: SIKEPO dan JDIH OJK – Ketentuan BPR Konvensional dan BPR Syariah</span><span class="ftag">Your gateway to supervisory regulations</span><span>Untuk keperluan internal · rujuk dokumen resmi</span></footer>
 <script src="data/ketentuan.js"></script>
-<script>window.KB_UPDATE=null;window.APP_VER="2026.12.25-pasang1";</script>
+<script>window.KB_UPDATE=null;window.APP_VER="2026.12.25-catat1";</script>
 <script src="lib/pdf.min.js"></script>
 <script src="lib/pdf.worker.min.js"></script>
 <script src="lib/mammoth.browser.min.js"></script>
@@ -503,7 +503,7 @@ function openDoc(di,focusChunk){
    <div class="row" style="margin-bottom:10px"><input type="text" id="vFind" placeholder="Cari di ketentuan ini… (Enter = berikutnya)" style="flex:1"><span class="vnav"><button class="btn sm" id="vPrev" title="Sebelumnya (Shift+Enter)" aria-label="Sebelumnya">▲</button><span id="vCount" class="small muted">0/0</span><button class="btn sm" id="vNext" title="Berikutnya (Enter)" aria-label="Berikutnya">▼</button></span>${pdfBtn(d,1)}</div></div>`;
   $("#viewToc").innerHTML=idxs.filter(i=>/^(Pasal|BAB|Penjelasan|LAMPIRAN|Lampiran|[IVX]+\.)/i.test(CHUNKS[i][1])&&!/\(bag\. [2-9]/.test(CHUNKS[i][1])).map(i=>`<a href="#" data-jump="${i}">${esc(CHUNKS[i][1].slice(0,48))}</a>`).join("")||'<span class="muted">—</span>';
   $("#viewText").innerHTML=idxs.map(i=>`<div class="vchunk" id="vc${i}"><span class="lab">${esc(CHUNKS[i][1])}</span> <span class="muted small">hal. ${CHUNKS[i][2]}</span>\n${hl(CHUNKS[i][3],lastTerms)}</div>`).join("");
-  showModal("#mView");
+  showModal("#mView"); CATAT.ketentuan(d);
   if(focusChunk!=null){const el=$("#vc"+focusChunk);if(el){el.classList.add("focus");setTimeout(()=>el.scrollIntoView({block:"start"}),30);}}
   else $("#viewText").scrollTop=0;
   $("#vFind").oninput=e=>{const t=norm(e.target.value.trim());$$("#viewText .vchunk").forEach(v=>{const i=+v.id.slice(2);v.innerHTML=`<span class="lab">${esc(CHUNKS[i][1])}</span> <span class="muted small">hal. ${CHUNKS[i][2]}</span>\n${hl(CHUNKS[i][3],t?[t]:lastTerms)}`;});
@@ -771,6 +771,49 @@ const PASANG=(()=>{
   }
   return {init};
 })();
+/* ---------- catat penggunaan (anonim, GoatCounter) ----------
+   Dicatat: aplikasi dibuka, perangkat baru, dibuka dari ikon, ketentuan bawaan yang dibuka.
+   Tidak dicatat: kata pencarian, ketentuan unggahan, identitas pengguna.
+   Tiap hal dihitung paling banyak sekali sehari per perangkat. */
+const CATAT=(()=>{
+  const TUJUAN="https://dedicivil.goatcounter.com/count", SITUS="dedisafari.github.io", APP="bpr", NAMA="BPR/S";
+  const K="catat:"+APP+":", MAKS=200; let sibuk=false;
+  const baca=(k,d)=>{ try{ const v=localStorage.getItem(K+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } };
+  const tulis=(k,v)=>{ try{ localStorage.setItem(K+k,JSON.stringify(v)); return true; }catch(e){ return false; } };
+  const aktif=()=>location.hostname===SITUS&&!navigator.webdriver;
+  const hari=()=>{ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); };
+  function tambah(p,t,acara){
+    if(!aktif()) return;
+    let h=baca("hari",null); if(!h||h.tgl!==hari()) h={tgl:hari(),ada:[]};
+    if(h.ada.includes(p)) return;
+    h.ada.push(p); if(!tulis("hari",h)) return;
+    const a=baca("antre",[]); a.push([p,t,acara?1:0]); tulis("antre",a.slice(-MAKS)); kirim();
+  }
+  async function kirim(){
+    if(sibuk||!aktif()||navigator.onLine===false) return; sibuk=true;
+    try{
+      for(let a=baca("antre",[]);a.length&&aktif();a=baca("antre",[])){
+        const [p,t,acara]=a[0];
+        const u=TUJUAN+"?"+new URLSearchParams({p:APP+"/"+p,t:NAMA+" - "+t,s:screen.width,ns:"true",...(acara?{e:"true"}:{}),rnd:Math.random().toString(36).slice(2,8)});
+        const r=await fetch(u,{credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",keepalive:true}); if(r.status===429||r.status>=500) break; /* ramai: coba lagi nanti */
+        tulis("antre",baca("antre",[]).slice(1));
+        await new Promise(r=>setTimeout(r,500));
+      }
+    }catch(e){} /* tanpa internet: tetap di antrean, dikirim lain waktu */
+    sibuk=false;
+  }
+  function buka(){
+    tambah("dibuka","dibuka");
+    if(!baca("kenal",false)&&aktif()&&tulis("kenal",true)) tambah("perangkat-baru","perangkat baru",1);
+    if(navigator.standalone||matchMedia("(display-mode: standalone)").matches) tambah("dari-ikon","dibuka dari ikon",1);
+  }
+  function init(){
+    const lihat=()=>{ if(document.visibilityState==="visible"){ buka(); kirim(); } };
+    document.addEventListener("visibilitychange",lihat); addEventListener("online",kirim); lihat();
+  }
+  const ketentuan=d=>{ if(d&&d.src==="base") tambah("ketentuan/"+(d.j+" "+d.n).slice(0,120),d.j+" "+d.n+" "+String(d.ju||"").slice(0,90),1); };
+  return {init,ketentuan};
+})();
 /* ---------- events ---------- */
 function show(v){$$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$$("main>section").forEach(s=>s.classList.toggle("hidden",s.id!=="v-"+v));if(v==="cari")$("#q").focus();}
 $$("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
@@ -808,7 +851,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")$$(".modal").forEach
 $("#contoh").innerHTML="Contoh: "+['BMPK pihak terkait','"pemindahan alamat kantor pusat"','direktur kepatuhan','PKK pejabat eksekutif','agunan yang diambil alih','restrukturisasi kredit','sanksi denda laporan bulanan'].map(x=>`<span class="chip" data-q='${esc(x)}'>${esc(x)}</span>`).join("");
 
 /* ---------- init ---------- */
-PASANG.init();
+PASANG.init(); CATAT.init();
 (async()=>{
   try{ await DB.open(); UPL=await DB.all(); DIR=null; }catch(e){ console.warn("IndexedDB",e); }
   rebuild(); folderStatus();
