@@ -332,7 +332,7 @@ footer{color:#1b1d21;font-weight:600;text-shadow:0 0 3px rgba(255,255,255,.85),0
 <footer><span>Sumber data: SIKEPO dan JDIH OJK – Ketentuan BPR Konvensional dan BPR Syariah</span><span class="ftag">Your gateway to supervisory regulations</span><span>Untuk keperluan internal · rujuk dokumen resmi</span></footer>
 <script src="data/ketentuan.js"></script>
 <script src="data/tambahan.js"></script>
-<script>window.KB_UPDATE=null;window.APP_VER="2026.12.28-tambah1";</script>
+<script>window.KB_UPDATE=null;window.APP_VER="2026.12.31-223811";</script>
 <script src="lib/pdf.min.js"></script>
 <script src="lib/pdf.worker.min.js"></script>
 <script src="lib/mammoth.browser.min.js"></script>
@@ -493,9 +493,7 @@ const SIK="https://sikepo.ojk.go.id/SIKEPO/DatabasePeraturan/PeraturanUtuh/";
 const JDIH="https://jdih.ojk.go.id/Web/ViewPeraturan/Detail/";
 function pdfHref(d){if(d.url)return d.url; if(!d.sk)return null; if(String(d.sk).startsWith("jdih-"))return JDIH+encodeURIComponent(String(d.sk).slice(5))+"/All/"; return SIK+encodeURIComponent(d.sk);}
 function pdfBtn(d,pg){
-  if(d.url) return `<a class="btn sm" href="${esc(d.url)}" target="_blank" rel="noopener">Dokumen di situs OJK</a>`;
-  if(d.sk&&String(d.sk).startsWith("jdih-")) return `<a class="btn sm" href="${pdfHref(d)}" target="_blank" rel="noopener">Dokumen di JDIH OJK</a>`;
-  if(pdfHref(d)) return `<a class="btn sm" href="${pdfHref(d)}#page=${pg}" target="_blank" rel="noopener">PDF SIKEPO hal. ${pg}</a>`;
+  const u=pdfHref(d); if(u) return `<a class="btn sm" href="${esc(u)}${/jdih\.ojk\.go\.id/.test(u)?"":"#page="+pg}" target="_blank" rel="noopener">PDF</a>`;
   if(d.src==="sikepo"||d.src==="base") return "";
   return `<button class="btn sm" data-uplpdf="${d.uid}" data-pg="${pg}">Buka file asli</button>`;
 }
