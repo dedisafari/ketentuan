@@ -1,4 +1,4 @@
-const VER="2026.12.31-231325";
+const VER="2026.12.31-232153";
 const DASAR="2026.12.24-234416"; /* data dasar yang besar: cukup diunduh sekali */
 const CACHE="ketentuan-bpr-"+VER, CDASAR="ketentuan-bpr-dasar-"+DASAR, BESAR="data/ketentuan.js";
 const FILES=["./", "index.html", "manifest.webmanifest", "data/tambahan.js", "lib/pdf.min.js", "lib/pdf.worker.min.js", "lib/mammoth.browser.min.js", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "img/kantor_ojk_jateng.jpg"];

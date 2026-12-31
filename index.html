@@ -71,7 +71,11 @@ tr.dic td{background:#fff8f7}
 .ln.nm{padding-left:calc((var(--l,0) + 1)*var(--u));text-indent:calc(-1*var(--u))}
 .ln .nb{display:inline-block;min-width:var(--u);text-indent:0}
 .ln.ks{height:.6em}
-@media (max-width:700px){.ln{--u:1.55em}}
+.ln.pb{--p:8em;padding-left:calc(var(--p) + var(--l,0)*var(--u))}
+.ln.pb.nm{padding-left:calc(var(--p) + (var(--l,0) + 1)*var(--u))}
+.ln.kl{height:0;font-weight:600}
+.ln.kl.sn{height:auto}
+@media (max-width:700px){.ln{--u:1.55em}.ln.pb{--p:0em}.ln.kl{height:auto}}
 .vchunk.focus{background:#fff9db}
 .vchunk .lab{font-weight:700;color:var(--navy)}
 .grid2{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;align-items:center}
@@ -337,7 +341,7 @@ footer{color:#1b1d21;font-weight:600;text-shadow:0 0 3px rgba(255,255,255,.85),0
 <footer><span>Sumber data: SIKEPO dan JDIH OJK – Ketentuan BPR Konvensional dan BPR Syariah</span><span class="ftag">Your gateway to supervisory regulations</span><span>Untuk keperluan internal · rujuk dokumen resmi</span></footer>
 <script src="data/ketentuan.js"></script>
 <script src="data/tambahan.js"></script>
-<script>window.KB_UPDATE=null;window.APP_VER="2026.12.31-231325";</script>
+<script>window.KB_UPDATE=null;window.APP_VER="2026.12.31-232153";</script>
 <script src="lib/pdf.min.js"></script>
 <script src="lib/pdf.worker.min.js"></script>
 <script src="lib/mammoth.browser.min.js"></script>
@@ -517,43 +521,55 @@ function nomorBaris(l){ /* -> [teks nomor, [[jenis, nilai], ...kemungkinan]] */
   if((m=/^[-–•●▪](?=\s)/.exec(l))) return [m[0],[["-",0]]];
   return null;
 }
-function susunTingkat(teks,awal,akhirLalu){ /* tiap baris -> [jarak, panjang nomor] */
-  let st=awal.map(x=>x.slice()), lalu=akhirLalu||"", bn=false; const out=[]; /* bn: baris sebelumnya bernomor */
+const LBL=/^(Menimbang|Mengingat|Memperhatikan|Membaca|Mendengar|Menetapkan|MENIMBANG|MENGINGAT|MEMPERHATIKAN|MENETAPKAN)(\s*:\s*|\s+(?=(?:a|1)\.\s)|$)|^(?:Kepada\s+)?Yth\.?(\s*:\s*|\s+(?=1\.\s)|$)/;
+/* kata Menimbang/Mengingat/Menetapkan yang menempel di tengah baris ditampilkan di baris sendiri */
+function pecah(t){ return t.replace(/(\S) +(?=(?:Menimbang|Mengingat|Memperhatikan|Menetapkan) ?: ?(?:(?:a|1)\. |bahwa |Bahwa |Undang|Peraturan |PERATURAN )|MEMUTUSKAN ?:)/g,"$1\n"); }
+function susunTingkat(teks,awal,akhirLalu,praLalu){ /* tiap baris -> [jarak, panjang nomor, di bawah label pembukaan, panjang label] */
+  let st=awal.map(x=>x.slice()), lalu=akhirLalu||"", bn=false, pra=praLalu||"", out=[]; /* pra: label pembukaan yang sedang berlaku; bn: baris sebelumnya bernomor */
   const isi=()=>st.length?st.length-1+(KATA[st[st.length-1][0]]?0:1):0;
+  const tulis=(p,n,lb)=>out.push([p,n,pra?1:0,lb||0]); let kosong=false;
   for(const mentah of teks.split("\n")){ const l=mentah.trim(); let m;
-    if(!l){ out.push([-1,0]); continue; }
-    if(/^(Pasal\s+\d+[A-Z]?$|BAB\s+[IVXLC]+\b|Bagian\s+(Ke[a-z]+|[IVX]+)\b|Paragraf\s+\d+|PENJELASAN\b|LAMPIRAN\b|Tabel\s+[IVX\d]|Ditetapkan di |Diundangkan di |Salinan ini sesuai)/.test(l)||(l.length>11&&!/\d/.test(l)&&l===l.toUpperCase()&&/[A-Z]{3}/.test(l)&&!nomorBaris(l))){ st=[]; out.push([0,0]); lalu=l; bn=false; continue; }
-    if((m=/^(Menimbang|Mengingat)\s*:?\s*(a|1)\.\s/.exec(l))){ st=[[m[2]+".",1]]; out.push([0,0]); lalu=l; continue; }
-    if((m=/^(Ayat|Huruf|Angka)\s+\(?(?:\d{1,3}[a-z]?|[a-z]{1,2})\)?(?=\s+[A-Z]|$)/.exec(l))){ st=st.filter(x=>KATA[x[0]]&&KATA[x[0]]<KATA[m[1]]); st.push([m[1],0]); out.push([st.length-1,0]); lalu=l; bn=false; continue; }
+    if(!l){ out.push([-1,0,0,0]); kosong=true; continue; }
+    const jeda=kosong; kosong=false;
+    if((m=LBL.exec(l))){ pra=m[1]?m[1].toLowerCase():"yth"; const s=l.slice(m[0].length), nb=nomorBaris(s); st=[]; if(nb){ const k=nb[1].find(k=>k[1]===1)||nb[1][0]; st=[[k[0],k[1]]]; } tulis(0,nb?nb[0].length:0,m[0].length); lalu=l; bn=!!nb; continue; }
+    if(/^(MEMUTUSKAN|M E M U T U S K A N|DENGAN RAHMAT|SURAT EDARAN |SALINAN\b|TENTANG\b)/.test(l)||(pra!=="menetapkan"&&/^PERATURAN [A-Z]/.test(l))){ st=[]; pra=""; tulis(0,0); lalu=l; bn=false; continue; }
+    if(pra==="yth"&&!nomorBaris(l)&&!/^(?:Kepada\s+)?Yth\.?\s*:?$/.test(lalu)&&(jeda||/[.;]$/.test(lalu))){ st=[]; pra=""; }
+    if(/^(Pasal\s+\d+[A-Z]?$|BAB\s+[IVXLC]+\b|Bagian\s+(Ke[a-z]+|[IVX]+)\b|Paragraf\s+\d+|PENJELASAN\b|LAMPIRAN\b|Tabel\s+[IVX\d]|Ditetapkan di |Diundangkan di |Salinan ini sesuai)/.test(l)||(l.length>11&&!/\d/.test(l)&&l===l.toUpperCase()&&/[A-Z]{3}/.test(l)&&!nomorBaris(l)&&pra!=="menetapkan")){ st=[]; pra=""; tulis(0,0); lalu=l; bn=false; continue; }
+    if((m=/^(Ayat|Huruf|Angka)\s+\(?(?:\d{1,3}[a-z]?|[a-z]{1,2})\)?(?=\s+[A-Z]|$)/.exec(l))){ st=st.filter(x=>KATA[x[0]]&&KATA[x[0]]<KATA[m[1]]); st.push([m[1],0]); tulis(st.length-1,0); lalu=l; bn=false; continue; }
     const nb=nomorBaris(l);
-    if(!nb){ out.push([isi(),0]); lalu=l; bn=false; continue; }
+    if(!nb){ tulis(isi(),0); lalu=l; bn=false; continue; }
     const cari=k=>{ const a=[]; st.forEach((x,i)=>{ if(x[0]===k[0]&&(x[1]+1===k[1]||(k[2]&&x[1]===k[1])||k[0]==="-")) a.push(i); }); return a; };
     let pil=null, di=-1;
     for(const k of nb[1]){ const a=cari(k); if(a.length){ const i=/\.$/.test(lalu)?a[0]:a[a.length-1]; if(i>di){ pil=k; di=i; } } }
+    if(!pil&&nb[1][0][1]>40&&/^1/.test(nb[1][0][0])){ tulis(isi(),0); lalu=l; bn=false; continue; } /* mis. nomor lembaran negara yang terpotong baris */
     if(!pil){ pil=nb[1].find(k=>k[1]===1)||nb[1].find(k=>st.some(x=>x[0]===k[0]))||nb[1][nb[1].length-1];
       if(!(pil[1]===1&&bn&&/:$/.test(lalu))) for(let i=st.length-1;i>=0;i--) if(st[i][0]===pil[0]){ di=i; break; }
       if(di<0&&/^[AI]\.$/.test(pil[0])&&!/:$/.test(lalu)) st=pil[0]==="A."?st.filter((s,i)=>i===0&&s[0]==="I."):[]; }
     if(di>=0) st=st.slice(0,di+1); else st.push([pil[0],0]);
-    st[st.length-1]=[pil[0],pil[1]]; out.push([st.length-1,nb[0].length]); lalu=l; bn=true;
+    st[st.length-1]=[pil[0],pil[1]]; tulis(st.length-1,nb[0].length); lalu=l; bn=true;
   }
-  return {baris:out,akhir:st,lalu};
+  return {baris:out,akhir:st,lalu,pra};
 }
 function tingkatBagian(i){
   if(TKT.has(i)) return TKT.get(i);
   let a=i; const lab=x=>/^(.*) \(bag\. (\d+)\)$/.exec(CHUNKS[x][1]);
   for(;;){ const m=lab(a), p=a>0&&lab(a-1); if(!TKT.has(a)&&m&&+m[2]>1&&p&&p[1]===m[1]&&+p[2]===+m[2]-1&&CHUNKS[a-1][0]===CHUNKS[a][0]) a--; else break; }
-  let r=TKT.get(a)||susunTingkat(CHUNKS[a][3],[],""); TKT.set(a,r);
-  while(a<i){ a++; r=susunTingkat(CHUNKS[a][3],r.akhir,r.lalu); TKT.set(a,r); }
+  let r=TKT.get(a)||susunTingkat(pecah(CHUNKS[a][3]),[],""); TKT.set(a,r);
+  while(a<i){ a++; r=susunTingkat(pecah(CHUNKS[a][3]),r.akhir,r.lalu,r.pra); TKT.set(a,r); }
   return r;
 }
+function belah(h,n){ /* potong html setelah n huruf yang tampak, sorotan tetap utuh */
+  let i=0,k=0,buka=false; while(i<h.length&&(k<n||h.startsWith("</mark>",i))){ if(h[i]==="<"){ const j=h.indexOf(">",i)+1; buka=h[i+1]!=="/"; i=j; } else { if(h[i]==="&"){ const j=h.indexOf(";",i); if(j>0&&j-i<8) i=j; } i++; k++; } }
+  return buka?[h.slice(0,i)+"</mark>",'<mark class="smb">'+h.slice(i)]:[h.slice(0,i),h.slice(i)];
+}
 function tata(i,terms){ /* teks bagian ke-i dengan sorotan dan jarak antar tingkat */
-  const T=tingkatBagian(i).baris; let buka=false;
-  return hl(CHUNKS[i][3],terms).split("\n").map((h,k)=>{
-    h=h.trim(); const [p,n]=T[k]; if(p<0) return '<div class="ln ks"></div>';
+  const T=tingkatBagian(i).baris; let buka=false, tunggu=false; /* tunggu: label berdiri sendiri, isinya di baris berikut */
+  return hl(pecah(CHUNKS[i][3]),terms).split("\n").map((h,k)=>{
+    h=h.trim(); const [p,n,pb,lb]=T[k]; if(p<0) return tunggu?"":'<div class="ln ks"></div>'; tunggu=false;
     if(buka) h='<mark class="smb">'+h; buka=h.lastIndexOf("<mark")>h.lastIndexOf("</mark>"); if(buka) h+="</mark>";
-    const u=Math.min(p,7), t=n?h.slice(0,n):"";
-    if(n&&!/[<&]/.test(t)) return `<div class="ln nm" style="--l:${u}"><span class="nb">${t} </span>${h.slice(n).trimStart()}</div>`;
-    return `<div class="ln${n?" nm":""}" style="--l:${u}">${h}</div>`; }).join("");
+    let kep=""; if(lb){ const b=belah(h,lb); h=b[1].trimStart(); if(!h){ let z=k+1; while(T[z]&&T[z][0]<0) z++; tunggu=!!(T[z]&&T[z][2]&&!T[z][3]); } kep=`<div class="ln kl${h||tunggu?"":" sn"}">${b[0]}</div>`; if(!h) return kep; }
+    if(n){ const b=belah(h,n); h=`<span class="nb">${b[0]} </span>${b[1].trimStart()}`; }
+    return kep+`<div class="ln${n?" nm":""}${pb?" pb":""}" style="--l:${Math.min(p,7)}">${h}</div>`; }).join("");
 }
 function openDoc(di,focusChunk){
   TKT.clear();
